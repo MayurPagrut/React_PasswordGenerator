@@ -1,10 +1,11 @@
-import { useState,useCallback,useEffect } from "react"
+import { useState,useCallback,useEffect,useRef } from "react"
 
 function App() {
  const [length,setLength]=useState(8);
  const [numAllowed,setNumAllowed]=useState(false);
  const [charAllowed,setCharAllowed]=useState(false);
  const [password,setPassword]=useState("");
+ const passwordRef=useRef(null);
  const passwordGenerator = useCallback(()=>{
   let pass="";
   let str="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -19,12 +20,16 @@ function App() {
     pass+=str.charAt(x);
   }
   setPassword(pass);
-  
+   },[length,charAllowed,numAllowed,setPassword]);
 
- },[length,charAllowed,numAllowed,setPassword]);
+ const copyClipboard=useCallback(()=>{
+    passwordRef.current?.select();
+    window.navigator.clipboard.writeText(password);
+ },[password]);   
  useEffect(() => {
   passwordGenerator();
 }, [length, numAllowed, charAllowed]);
+
 
   return (
   <div className="w-screen h-screen flex items-center justify-center bg-gray-900 text-white">
@@ -42,9 +47,12 @@ function App() {
           readOnly
           className="w-full px-3 py-2 rounded-l-md bg-gray-700 text-green-400 font-mono outline-none"
           placeholder="Your password"
+          ref={passwordRef}
         />
         <button
-          onClick={() => navigator.clipboard.writeText(password)}
+        
+          onClick={copyClipboard}
+          
           className="px-4 bg-blue-600 hover:bg-blue-700 rounded-r-md"
         >
           Copy
